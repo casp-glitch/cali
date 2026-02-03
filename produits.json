@@ -1,0 +1,223 @@
+{
+  "weed": [
+    {
+      "nom": "Mango Zkittlez ",
+      "description": "Panache Farm.",
+      "image": "/photo/mangozkittlez.jpg",
+      "lien": "/weed/mangozkittlez.html",
+      "categorie": "Weed",
+      "sousCategorie": "Panache Farm",
+      "promo": true
+    },
+    {
+      "nom": "GAK Melon ",
+      "description": "Panache Farm.",
+      "image": "/photo/gakmelon.jpg",
+      "lien": "/weed/gakmelon.html",
+      "categorie": "Weed",
+      "sousCategorie": "Panache Farm",
+      "promo": true
+    },
+    {
+      "nom": "Peaches Lime X Papaya ",
+      "description": "Panache Farm.",
+      "image": "/photo/peacheslime.jpg",
+      "lien": "/weed/peacheslime.html",
+      "categorie": "Weed",
+      "sousCategorie": "Panache Farm",
+      "promo": true
+    },
+    {
+      "nom": "Black Truffle ",
+      "description": "MT Riff Farm.",
+      "image": "/photo/blacktruffle.jpg",
+      "lien": "/weed/blacktruffles.html",
+      "categorie": "Weed",
+      "sousCategorie": "MT Riff Farm",
+      "promo": true
+    },
+    {
+      "nom": "Northern Lights ",
+      "description": "MT Riff Farm.",
+      "image": "/photo/northernlights.jpg",
+      "lien": "/weed/northernlights.html",
+      "categorie": "Weed",
+      "sousCategorie": "MT Riff Farm",
+      "promo": true
+    },
+    {
+      "nom": "Blueberry ",
+      "description": "Cali US No Farm.",
+      "image": "/photo/blueberry.jpg",
+      "lien": "/weed/blueberry.html",
+      "categorie": "Weed",
+      "sousCategorie": "Cali USA No Bags",
+      "promo": true
+    },
+    {
+      "nom": "Miami Vice ",
+      "description": "Cali US No Farm.",
+      "image": "/photo/miamivice.jpg",
+      "lien": "/weed/miamivice.html",
+      "categorie": "Weed",
+      "sousCategorie": "Cali USA No Bags",
+      "promo": true
+    },
+    {
+      "nom": "Amnesia ",
+      "description": "Commercial ESP </br> No Farm.",
+      "image": "/photo/amnesia.jpg",
+      "lien": "/weed/amnesia.html",
+      "categorie": "Weed",
+      "sousCategorie": "Commercial ESP",
+      "promo": true
+    },
+    {
+      "nom": "Gelato",
+      "description": "Commercial ESP </br> No Farm.",
+      "image": "/photo/gelato.jpg",
+      "lien": "/weed/gelato.html",
+      "categorie": "Weed",
+      "sousCategorie": "Commercial ESP",
+      "promo": true
+    },
+    {
+      "nom": "Amnesia Lemon",
+      "description": "Commercial ESP </br> No Farm.",
+      "image": "/photo/amnesialemon.jpg",
+      "lien": "/weed/amnesialemon.html",
+      "categorie": "Weed",
+      "sousCategorie": "Commercial ESP",
+      "promo": true
+    },
+    {
+      "nom": "Zkittlez ",
+      "description": "Commercial ESP </br> No Farm.",
+      "image": "/photo/zkittlez.jpg",
+      "lien": "/weed/zkittlez.html",
+      "categorie": "Weed",
+      "sousCategorie": "Commercial ESP",
+      "promo": true
+    },
+    {
+      "nom": "Amnesia Humbolt ",
+      "description": "Commercial ESP No Farm.",
+      "image": "/photo/humbolt.jpg",
+      "lien": "/weed/amnesiahumbolt.html",
+      "categorie": "Weed",
+      "sousCategorie": "Commercial ESP",
+      "promo": true
+    }
+  ],
+  "hash": [ 
+    {
+      "nom": "Candied Orange",
+      "description": "Static Single Source </br> Calité Farm",
+      "image": "/photo/candiedorange.jpg",
+      "lien": "/hash/calite/single/candiedorange.html",
+      "categorie": "HASH",
+      "sousCategorie": "Static",
+      "promo": true
+    },
+    {
+      "nom": "Dulce De Uvo",
+      "description": "Static Single Source </br> Calité Farm",
+      "image": "/photo/dulcedeuvo.jpg",
+      "lien": "/hash/calite/single/dulcedeuvo.html",
+      "categorie": "HASH",
+      "sousCategorie": "Static",
+      "promo": true
+    },
+    {
+      "nom": "ICC X Runtz",
+      "description": "Static Single Source </br> Calité Farm",
+      "image": "/photo/iccxruntz.jpg",
+      "lien": "/hash/calite/single/iccxruntz.html",
+      "categorie": "HASH",
+      "sousCategorie": "Static",
+      "promo": true
+    },
+    {
+      "nom": "Megan Fox",
+      "description": "Static Single Source </br> Calité Farm",
+      "image": "/photo/meganfox.jpg",
+      "lien": "/hash/calite/single/meganfox.html",
+      "categorie": "HASH",
+      "sousCategorie": "Static",
+      "promo": true
+    },
+    {
+      "nom": "Blue Indys",
+      "description": "Static Regular </br> Calité Farm",
+      "image": "/photo/blueindys.jpg",
+      "lien": "/hash/calite/regular/blueindys.html",
+      "categorie": "HASH",
+      "sousCategorie": "Static",
+      "promo": true
+    },
+    {
+      "nom": "Mendo Cream",
+      "description": "Static Regular </br> Calité Farm",
+      "image": "/photo/mendocream.jpg",
+      "lien": "/hash/calite/regular/mendocream.html",
+      "categorie": "HASH",
+      "sousCategorie": "Static",
+      "promo": true
+    },
+    {
+      "nom": "Purple Cake",
+      "description": "Static Regular </br> Calité Farm",
+      "image": "/photo/purplecake.jpg",
+      "lien": "/hash/calite/regular/purplecake.html",
+      "categorie": "HASH",
+      "sousCategorie": "Static",
+      "promo": true
+    },
+    {
+      "nom": "Barbara Joy",
+      "description": "Fresh Frozen </br> Calité Farm",
+      "image": "/photo/barbarajoy.jpg",
+      "lien": "/hash/mtriff/barbarajoy.html",
+      "categorie": "HASH",
+      "sousCategorie": "Fresh Frozen",
+      "promo": true
+    },
+    {
+      "nom": "No Name 120u",
+      "description": "Filtré No Farm",
+      "image": "/photo/noname.jpg",
+      "lien": "/hash/noname.html",
+      "categorie": "HASH",
+      "sousCategorie": "Top Filtered",
+      "promo": true
+    },
+    {
+      "nom": "Jaune",
+      "description": "Jaune",
+      "image": "/photo/jaune.jpg",
+      "lien": "/hash/jaune.html",
+      "categorie": "HASH",
+      "sousCategorie": "Jaune",
+      "promo": true
+    },
+    {
+      "nom": "Vape Raw Gardem",
+      "description": "Plusieur saveurs disponibles.",
+      "image": "/photo/ATT.jpg",
+      "lien": "/extraction/vape7.html",
+      "categorie": "Extraction",
+      "sousCategorie": "Vape Rosin",
+      "promo": true
+    },
+    {
+      "nom": "Vape Bud Benny",
+      "description": "Yellow Melon.",
+      "image": "/photo/yellowmelon.jpg",
+      "lien": "/extraction/puff.html",
+      "categorie": "Extraction",
+      "sousCategorie": "Vape Rosin",
+      "promo": true
+    }
+  ]
+}
+

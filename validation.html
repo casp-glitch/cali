@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Validation de commande</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
+      background: url('/photo/fond.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: #222;
+      padding: 15px;
+      padding-top: 150px;
+      line-height: 1.6;
+      position: relative;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: -1;
+    }
+    .main-header { position: fixed; top: 0; left: 0; width: 100%; background: #111; color: white; z-index: 1000; box-shadow: 0 2px 30px rgba(0,0,0,0.4); }
+    .header-container { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; }
+    .burger-menu { font-size: 40px; cursor: pointer; }
+    .logo {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .logo img {
+      height: 100px;
+    }
+    .side-menu {
+      position: fixed; top: 0; left: -100vw;
+      width: 250px; height: 100%;
+      background: #222; color: white;
+      z-index: 1100; transition: left 0.3s ease;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .side-menu.open { left: 0; }
+    .side-menu .close-btn {
+      position: absolute; font-size: 24px; cursor: pointer;
+      top: 10px; right: 15px;
+    }
+    ul, .submenu { list-style: none; padding: 0; }
+    li { margin: 10px 0; }
+    a { color: white; text-decoration: none; display: block; }
+    .has-sub > a::after { content: '▼'; float: right; margin-left: 8px; font-size: 12px; }
+    .submenu { display: none; padding-left: 15px; }
+    .has-sub.open > .submenu { display: block; }
+
+    h1 {
+      text-align: center;
+      color: white;
+    }
+
+    #recap, form {
+      max-width: 500px;
+      margin: 20px auto;
+      padding: 15px;
+      border: 1px solid #ccc;
+      background-color: #f9f9f9;
+    }
+
+    #recap ul {
+      padding-left: 20px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    input, button, textarea, select {
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #125abe;
+    }
+
+    .options {
+      display: flex;
+      justify-content: space-between;
+      margin: 20px auto;
+      max-width: 500px;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+
+
+<h1>Valider ma commande 🛍️</h1>
+
+<div id="recap">
+  <h3>🧾 Récapitulatif de votre panier :</h3>
+  <ul id="liste-produits"></ul>
+  <p>
+    <label><input type="checkbox" id="livraison-prio" /> 🚚 Livraison prioritaire (+10 €)</label>
+  </p>
+  <p><strong>Total :</strong> <span id="total-panier">0.00</span> €</p>
+</div>
+
+<form onsubmit="event.preventDefault(); validerCommande();">
+  <input type="text" id="nom" placeholder="Nom sur le pochtar" required>
+  <input type="text" id="adresse" placeholder="Adresse Complète de livraison" required>
+  <textarea id="commentaire" placeholder="Commentaire (optionnel)"></textarea>
+  <label for="heure-livraison">🕒 Heure de livraison souhaitée :</label>
+  <div>
+    <select id="heure-livraison" required><option value="">Heure</option></select> :
+    <select id="minute-livraison" required><option value="">Minute</option></select>
+  </div>
+  <label><input type="checkbox" id="prevoir-demain" /> 📅 Prévoir pour demain ?</label>
+  <input type="text" id="code-promo" placeholder="🎁 Code promo (optionnel)">
+  <label for="paiement">💳 Moyen de paiement :</label>
+  <select id="paiement" required>
+    <option value="">Sélectionner</option>
+    <option value="cash">💵 Cash</option>
+    <option value="btc">₿ Bitcoin (-10%)</option>
+    <option value="xmr">⛏️ Monero (-10%)</option>
+  </select>
+  <button type="submit">✅ Envoyer ma commande</button>
+</form>
+
+<script>
+const codesPromo = {
+  "MOINS10": 10,
+  "MOINS20": 20,
+  "MAYA40": 40
+};
+const minutesDisponibles = [0, 15, 30, 45];
+
+function updateTotal(panier, totalInitial) {
+  let total = totalInitial;
+  if (document.getElementById('livraison-prio').checked) total += 10;
+  const code = document.getElementById('code-promo').value.trim().toUpperCase();
+  if (code && codesPromo[code]) {
+    const reduc = codesPromo[code];
+    total = reduc < 1 ? total * (1 - reduc) : total - reduc;
+  }
+  const paiement = document.getElementById('paiement').value;
+  if (paiement === 'btc' || paiement === 'xmr') total *= 0.9;
+  document.getElementById('total-panier').textContent = total.toFixed(2);
+}
+
+function updateHeuresEtMinutes() {
+  const heureSelect = document.getElementById('heure-livraison');
+  const minuteSelect = document.getElementById('minute-livraison');
+  const prevoirDemain = document.getElementById('prevoir-demain').checked;
+  const now = new Date();
+  const jour = now.getDay();
+  const heureActuelle = now.getHours();
+  const minuteActuelle = now.getMinutes();
+  let heureDebut = (jour === 0 || jour === 6) ? 14 : 11;
+  let heureFin = (jour === 0 || jour === 6) ? 21 : 20;
+  if (!prevoirDemain) {
+    if (heureActuelle > heureFin || (heureActuelle === heureFin && minuteActuelle >= 45)) {
+      heureDebut = heureFin + 1;
+    } else if (heureActuelle > heureDebut) {
+      heureDebut = heureActuelle;
+    }
+  }
+  heureSelect.innerHTML = '<option value="">Heure</option>';
+  minuteSelect.innerHTML = '<option value="">Minute</option>';
+  for (let h = heureDebut; h <= heureFin; h++) {
+    const option = document.createElement('option');
+    option.value = h;
+    option.textContent = `${h.toString().padStart(2, '0')}h`;
+    heureSelect.appendChild(option);
+  }
+  heureSelect.addEventListener('change', () => {
+    const selectedHour = parseInt(heureSelect.value);
+    minuteSelect.innerHTML = '<option value="">Minute</option>';
+    for (let m of minutesDisponibles) {
+      if (!prevoirDemain && selectedHour === heureActuelle && m <= minuteActuelle) continue;
+      const option = document.createElement('option');
+      option.value = m;
+      option.textContent = `${m.toString().padStart(2, '0')}m`;
+      minuteSelect.appendChild(option);
+    }
+  });
+}
+
+window.onload = function () {
+  const panier = JSON.parse(localStorage.getItem('cart')) || [];
+  const listeProduits = document.getElementById('liste-produits');
+  let total = 0;
+  panier.forEach(item => {
+    const li = document.createElement('li');
+    const prix = (item.prix * item.quantite).toFixed(2);
+    li.textContent = `${item.nom} x${item.quantite} - ${prix} €`;
+    listeProduits.appendChild(li);
+    total += item.prix * item.quantite;
+  });
+  updateTotal(panier, total);
+  document.getElementById('livraison-prio').addEventListener('change', () => updateTotal(panier, total));
+  document.getElementById('code-promo').addEventListener('input', () => updateTotal(panier, total));
+  document.getElementById('paiement').addEventListener('change', () => updateTotal(panier, total));
+  document.getElementById('prevoir-demain').addEventListener('change', updateHeuresEtMinutes);
+  updateHeuresEtMinutes();
+};
+
+// ✅ Connexion Supabase
+const supabaseClient = supabase.createClient(
+  'https://neqbueevgfbmadtnulzc.supabase.co',
+  'sb_publishable__jzJ63nbhgmaEeWpwXXmZA_qpPR69Za'
+);
+
+// ✅ Envoi d’un message Telegram
+async function envoyerMessageTelegram(message) {
+  const botToken = '8091242062:AAGU-tZxq0PIkJqJ0B8ymv3u_5j6IyNmL_w'; // <-- Remplace par ton token bot
+  const chatId = '-4707400474';  // <-- Remplace par l’ID de ton groupe
+
+  const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
+  const payload = {
+    chat_id: chatId,
+    text: message,
+    parse_mode: "HTML"
+  };
+
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const result = await response.json();
+    if (!result.ok) console.error("Erreur Telegram:", result.description);
+  } catch (error) {
+    console.error("Erreur d’envoi Telegram:", error);
+  }
+}
+
+async function enregistrerCommandeSupabase(infos) {
+  const userId = Number.isNaN(parseInt(infos.telegram_id)) ? null : parseInt(infos.telegram_id);
+
+  const { data, error } = await supabaseClient.from("commandes").insert([{
+    user_id: userId,
+    telegram: infos.telegram,
+    telegram_id: userId,
+    nom: infos.nom,
+    adresse: infos.adresse,
+    commentaire: infos.commentaire || null,
+    livraison_prio: infos.livraisonPrioritaire || false,
+    code_promo: infos.codePromo || null,
+    moyen_paiement: infos.moyenPaiement,
+    planification: infos.planification,
+    produits: infos.produits,
+    sous_total: infos.sousTotal,
+    total: infos.total,
+    statut: "En attente",
+    date: new Date().toISOString()
+  }]);
+
+  if (error) {
+    console.error("Erreur Supabase:", error.message);
+    alert("❌ Erreur lors de l’enregistrement : " + error.message);
+  } else {
+    // ✅ Notification Telegram
+    const produitsTexte = infos.produits.map(p => `• ${p.nom} x${p.quantite}`).join('\n');
+    const message = `
+🛒 <b>Nouvelle commande de : @${infos.telegram}</b>
+👤 <b>Nom :</b> ${infos.nom}
+📍 <b>Adresse :</b> ${infos.adresse}
+📅 <b>Livraison :</b> ${infos.planification}
+🛒 <b>Produits :</b>\n${produitsTexte}
+💳 <b>Paiement :</b> ${infos.moyenPaiement}
+💰 <b>Total :</b> ${infos.total.toFixed(2)} €
+    `.trim();
+
+    await envoyerMessageTelegram(message);
+
+    alert("✅ Commande enregistrée avec succès !");
+    localStorage.removeItem('cart');
+    window.location.href = "home.html";
+  }
+}
+
+async function validerCommande() {
+  const nom = document.getElementById('nom').value.trim();
+  const adresse = document.getElementById('adresse').value.trim();
+  const commentaire = document.getElementById('commentaire').value.trim();
+  const livraisonPrioritaire = document.getElementById('livraison-prio').checked;
+  const heure = document.getElementById('heure-livraison').value;
+  const minute = document.getElementById('minute-livraison').value;
+  const codePromo = document.getElementById('code-promo').value.trim().toUpperCase();
+  const moyenPaiement = document.getElementById('paiement').value;
+  const prevoirDemain = document.getElementById('prevoir-demain').checked;
+  const telegram = localStorage.getItem('telegram_username');
+  const telegram_id = localStorage.getItem('telegram_id');
+
+  if (!telegram || !telegram_id) {
+    alert("Erreur : identifiant Telegram manquant.");
+    return;
+  }
+  if (!heure || !minute) {
+    alert("Veuillez choisir une heure et une minute de livraison.");
+    return;
+  }
+  if (!moyenPaiement) {
+    alert("Veuillez sélectionner un moyen de paiement.");
+    return;
+  }
+
+  const panier = JSON.parse(localStorage.getItem('cart')) || [];
+  if (panier.length === 0) {
+    alert("Votre panier est vide.");
+    return;
+  }
+
+  let sousTotal = panier.reduce((acc, item) => acc + item.prix * item.quantite, 0);
+
+  if ((moyenPaiement === 'btc' || moyenPaiement === 'xmr') && sousTotal < 100) {
+    alert("Le paiement en Bitcoin ou Monero est possible uniquement pour un panier d'au moins 100 €.");
+    return;
+  }
+
+  let total = sousTotal;
+  if (livraisonPrioritaire) total += 10;
+  if (codePromo && codesPromo[codePromo]) {
+    const reduc = codesPromo[codePromo];
+    total = reduc < 1 ? total * (1 - reduc) : total - reduc;
+  }
+  if (moyenPaiement === 'btc' || moyenPaiement === 'xmr') total *= 0.9;
+  if (total < 50) {
+    alert("Le montant minimum de commande est de 50 €.");
+    return;
+  }
+
+  const dateLivraison = new Date();
+  if (prevoirDemain) dateLivraison.setDate(dateLivraison.getDate() + 1);
+  const jour = dateLivraison.getDate().toString().padStart(2, '0');
+  const mois = (dateLivraison.getMonth() + 1).toString().padStart(2, '0');
+  const dateStr = `${jour}/${mois}`;
+  const planification = `${dateStr} à ${heure}h${minute.padStart(2, '0')}`;
+
+  const infos = {
+    nom,
+    adresse,
+    commentaire,
+    livraisonPrioritaire,
+    codePromo,
+    moyenPaiement,
+    planification,
+    produits: panier,
+    sousTotal,
+    total,
+    telegram,
+    telegram_id
+  };
+
+  await enregistrerCommandeSupabase(infos);
+}
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Mes Commandes - Calibis</title>
+
+  <link rel="stylesheet" href="accueil.css" />
+  <meta name="theme-color" content="#00bfa5" />
+
+  <!-- Telegram WebApp & Supabase JS v2 -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      background: #0f1115;
+      color: white;
+      font-family: sans-serif;
+      margin: 0; padding: 1rem;
+      min-height: 100vh;
+    }
+    h1 {
+      color: #00bfa5;
+      text-align: center;
+    }
+    /* Nouveau style pour le message de bienvenue */
+    #welcomeUser {
+      text-align: center;
+      color: #00bfa5;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      font-size: 1.2rem;
+    }
+    .orders-list {
+      display: grid;
+      gap: 1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .order-card {
+      background: #1e2229;
+      border-radius: 10px;
+      padding: 1rem;
+      cursor: pointer;
+      box-shadow: 0 0 8px #00bfa5aa;
+      transition: background 0.3s;
+    }
+    .order-card:hover {
+      background: #00bfa5;
+      color: #0f1115;
+    }
+    .popup-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .popup {
+      background: #22262e;
+      border-radius: 15px;
+      padding: 20px;
+      max-width: 400px;
+      width: 90%;
+      color: white;
+      box-shadow: 0 0 15px #00bfa5;
+      position: relative;
+      overflow-y: auto;
+      max-height: 80vh;
+    }
+    .popup h2 {
+      margin-top: 0;
+      color: #00bfa5;
+    }
+    .close-btn {
+      position: absolute;
+      top: 10px; right: 15px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #00bfa5;
+      border: none;
+      background: transparent;
+    }
+    .status-bar {
+      margin: 1rem 0;
+    }
+    .status-bar label {
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+    select {
+      width: 100%;
+      padding: 0.5rem;
+      border-radius: 6px;
+      border: none;
+      font-size: 1rem;
+    }
+    button.copy-btn {
+      background: #00bfa5;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #0f1115;
+      margin-top: 1rem;
+      width: 100%;
+    }
+    button.copy-btn:hover {
+      background: #009e8a;
+    }
+
+    .top-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1e2229;
+  padding: 0.5rem 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  box-shadow: 0 2px 4px #00bfa550;
+}
+
+.banner-btn {
+  background: none;
+  color: #00bfa5;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.logo-center {
+  height: 30px;
+  object-fit: contain;
+}
+
+  </style>
+</head>
+
+<header class="top-banner">
+  <button id="backBtn" class="banner-btn">←</button>
+  <img src="logo.png" alt="Logo Calibis" class="logo-center" />
+  <button id="adminBtn" class="banner-btn" style="display: none;">⚙️</button>
+</header>
+
+<body data-back="/home.html">
+
+  <!-- Message personnalisé avec nom utilisateur Telegram -->
+  <div id="welcomeUser"></div>
+
+  <div id="statsBar" style="text-align:center; margin-bottom:1rem; color:#00bfa5; font-weight:600;"></div>
+
+
+  <h1>Mes Commandes</h1>
+
+  <div style="text-align:center; margin-bottom: 1rem;">
+  <input type="text" id="searchInput" placeholder="🔍 Rechercher une commande..." style="padding: 0.5rem; width: 100%; max-width: 400px; border-radius: 6px; border: none;" />
+</div>
+
+  <div class="orders-list" id="ordersList">
+    <!-- Les commandes s'afficheront ici -->
+  </div>
+
+  <div id="exportCSVContainer" style="text-align:center; margin-top:1rem; display:none;">
+  <button id="exportCSVBtn" style="padding: 0.5rem 1rem; background:#00bfa5; color:#0f1115; border:none; border-radius:6px; cursor:pointer;">
+    📤 Exporter en CSV
+  </button>
+</div>
+
+
+  <!-- Popup détails commande -->
+  <div class="popup-overlay" id="popupOverlay">
+    <div class="popup" id="popup">
+      <button class="close-btn" id="closePopup">&times;</button>
+      <h2>Détails commande</h2>
+      <div id="orderDetails">
+        <!-- Détails dynamiques -->
+      </div>
+      <div class="status-bar" id="statusBarContainer" style="display:none;">
+        <label for="statusSelect">Statut de la commande :</label>
+        <select id="statusSelect">
+          <option value="En attente">En attente de validation</option>
+          <option value="En préparation">En préparation</option>
+          <option value="En livraison">En livraison</option>
+          <option value="Livrée">Livrée</option>
+          <option value="Annulée">Annulée</option>
+        </select>
+        <button id="saveStatusBtn" style="margin-top: 0.5rem;">Sauvegarder</button>
+      </div>
+      <button class="copy-btn" id="copyBtn" style="display:none;">Copier infos commande</button>
+    </div>
+  </div>
+
+
+  <div id="debugLogs" style="position: fixed; bottom: 0; left: 0; right: 0; max-height: 150px; overflow-y: auto; background: #222; color: #0f0; font-family: monospace; font-size: 12px; padding: 5px; z-index: 9999;"></div>
+
+
+
+  <script>
+  // Déclare Supabase client
+  const { createClient } = supabase;
+  const supabaseClient = createClient(
+    'https://neqbueevgfbmadtnulzc.supabase.co',
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5lcWJ1ZWV2Z2ZibWFkdG51bHpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTc3MDEyNjEsImV4cCI6MjA3MzI3NzI2MX0.Laxx6HsuwFel2Wb0-UlV5jOQsxJCC80rCxRKm6xG_hc'
+  );
+
+
+  let currentUser = null;
+  let isAdmin = false;
+  let commandes = [];
+  let currentCommande = null;
+
+  async function init() {
+    const tg = window.Telegram?.WebApp;
+    if (!tg) {
+      alert("Cette page doit être ouverte via Telegram WebApp");
+      return;
+    }
+
+    tg.ready();
+    tg.expand();
+
+    const user = tg.initDataUnsafe?.user;
+    if (!user || !user.username) {
+      alert("Utilisateur non identifié.");
+      return;
+    }
+
+    currentUser = {
+      telegram_id: String(user.id),
+      username: user.username
+    };
+
+    // Message de bienvenue
+    document.getElementById('welcomeUser').textContent = `Bienvenue, @${currentUser.username} !`;
+
+    // Vérifie si admin
+    const { data: userAdminRow, error: errAdmin } = await supabaseClient
+      .from('users')
+      .select('is_admin')
+      .eq('telegram_id', currentUser.telegram_id)
+      .single();
+
+    if (errAdmin) {
+      console.error("Erreur récupération admin :", errAdmin);
+      alert("Erreur serveur, réessayez plus tard.");
+      return;
+    }
+
+    isAdmin = userAdminRow?.is_admin || false;
+
+    await loadCommandes();
+    displayStatsIfAdmin();
+    setupEventListeners();
+  }
+
+  function setupEventListeners() {
+    // Recherche commandes
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const searchTerm = e.target.value.toLowerCase();
+      const filtered = commandes.filter(cmd =>
+        (cmd.id && cmd.id.toLowerCase().includes(searchTerm)) ||
+        (cmd.nom && cmd.nom.toLowerCase().includes(searchTerm))
+      );
+      renderCommandes(filtered);
+    });
+
+    // Export CSV
+    document.getElementById('exportCSVContainer').style.display = 'block';
+    document.getElementById('exportCSVBtn').addEventListener('click', () => {
+      const headers = ['ID', 'Nom', 'Adresse', 'Commentaire', 'Produits', 'Total', 'Statut', 'Date'];
+      const rows = commandes.map(cmd => [
+        cmd.id,
+        cmd.nom,
+        cmd.adresse,
+        cmd.commentaire?.replace(/\n/g, ' ') || '',
+        JSON.stringify(cmd.produits).replace(/"/g, '""'),
+        cmd.total,
+        cmd.statut,
+        cmd.date ? new Date(cmd.date).toLocaleString() : ''
+      ]);
+
+      let csv = headers.join(',') + '\n';
+      rows.forEach(row => {
+        csv += row.map(field => `"${field}"`).join(',') + '\n';
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `commandes-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+
+    // Fermeture du popup
+    document.getElementById('closePopup').addEventListener('click', () => {
+      document.getElementById('popupOverlay').style.display = 'none';
+      currentCommande = null;
+    });
+
+   // ✅ Sauvegarde du statut (admin)
+document.getElementById('saveStatusBtn').addEventListener('click', async () => {
+  if (!isAdmin || !currentCommande) return;
+
+  const newStatut = document.getElementById('statusSelect').value;
+
+  // 🔍 Sécurité : s'assurer que currentCommande.id est une string ou un nombre simple
+  const commandeId = typeof currentCommande.id === 'object'
+    ? JSON.stringify(currentCommande.id)
+    : String(currentCommande.id); // assure un string simple
+
+  console.log("🔁 Mise à jour statut pour commande ID :", commandeId, " ➜ ", newStatut);
+
+  const { error } = await supabaseClient
+    .from('commandes')
+    .update({ statut: newStatut })
+    .eq('id', commandeId);
+
+  if (error) {
+    console.error("❌ Erreur Supabase :", error);
+    alert("Erreur lors de la mise à jour du statut : " + error.message);
+    return;
+  }
+
+  alert("Statut mis à jour !");
+  document.getElementById('popupOverlay').style.display = 'none';
+  await loadCommandes();
+  displayStatsIfAdmin();
+});
+
+
+    // Copier les infos de commande
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      if (!currentCommande) return;
+
+      let produitsFormatted = "";
+      try {
+        produitsFormatted = JSON.stringify(currentCommande.produits, null, 2);
+      } catch (e) {
+        produitsFormatted = String(currentCommande.produits);
+      }
+
+      const textToCopy = `
+Commande #${currentCommande.id}
+Utilisateur Telegram : @${currentCommande.telegram || 'inconnu'}
+____________________________
+Nom : ${currentCommande.nom}
+Adresse : ${currentCommande.adresse}
+____________________________
+Commentaire : ${currentCommande.commentaire || "Aucun"}
+Livraison prioritaire : ${currentCommande.livraison_prio ? "Oui" : "Non"}
+Code promo : ${currentCommande.code_promo || "Aucun"}
+Moyen de paiement : ${currentCommande.moyen_paiement}
+Planification : ${currentCommande.planification || "Non spécifié"}
+____________________________
+Produits :
+
+${produitsFormatted}
+
+____________________________
+Sous-total : ${currentCommande.sous_total ?? 'N/A'} €
+Total : ${currentCommande.total ?? 'N/A'} €
+Statut : ${currentCommande.statut}
+Date : ${currentCommande.date ? new Date(currentCommande.date).toLocaleString() : ""}
+      `.trim();
+
+      navigator.clipboard.writeText(textToCopy)
+        .then(() => alert("Informations de la commande copiées !"))
+        .catch(() => alert("Impossible de copier les informations."));
+    });
+  }
+
+  async function loadCommandes() {
+    let query = supabaseClient.from('commandes').select('*');
+
+    if (!isAdmin) {
+        query.eq('user_id', currentUser.telegram_id)
+    }
+
+    query = query.order('date', { ascending: false });
+
+    const { data, error } = await query;
+
+    if (error) {
+      alert("Erreur lors du chargement des commandes : " + error.message);
+      return;
+    }
+
+    commandes = data || [];
+    renderCommandes();
+  }
+
+  function renderCommandes(list = commandes) {
+    const container = document.getElementById('ordersList');
+    container.innerHTML = '';
+
+    if (!list.length) {
+      container.innerHTML = "<p>Aucune commande trouvée.</p>";
+      return;
+    }
+
+    list.forEach(cmd => {
+      const card = document.createElement('div');
+      card.className = 'order-card';
+
+      let dateString = cmd.date ? new Date(cmd.date).toLocaleString() : '';
+
+      card.innerHTML = `
+        <strong>Commande #${cmd.id?.substring(0, 8) || 'N/A'}</strong><br>
+        <small>Statut: ${cmd.statut || 'Non défini'}</small><br>
+        <small>Date: ${dateString}</small>
+      `;
+      card.addEventListener('click', () => openPopup(cmd));
+      container.appendChild(card);
+    });
+  }
+
+  function openPopup(cmd) {
+    currentCommande = cmd;
+    const overlay = document.getElementById('popupOverlay');
+    const details = document.getElementById('orderDetails');
+    const statusBar = document.getElementById('statusBarContainer');
+    const statusSelect = document.getElementById('statusSelect');
+    const copyBtn = document.getElementById('copyBtn');
+
+    let produitsFormatted = '';
+    if (Array.isArray(cmd.produits)) {
+      produitsFormatted = '<table style="width:100%; border-collapse: collapse; color: white;">';
+      produitsFormatted += '<tr><th style="text-align:left; border-bottom: 1px solid #ccc;">Produit</th><th style="text-align:left; border-bottom: 1px solid #ccc;">Quantité</th></tr>';
+      for (const p of cmd.produits) {
+        produitsFormatted += `<tr><td>${p.nom || p.name || "N/A"}</td><td>${p.quantite || p.qty || "?"}</td></tr>`;
+      }
+      produitsFormatted += '</table>';
+    } else {
+      produitsFormatted = `<pre>${JSON.stringify(cmd.produits, null, 2)}</pre>`;
+    }
+let usernameDisplay = cmd.telegram 
+  ? `<a href="https://t.me/${cmd.telegram}" target="_blank">@${cmd.telegram}</a>` 
+  : "Non disponible";
+
+
+
+    details.innerHTML = `
+      <p><strong>Commande ID:</strong> ${cmd.id || 'N/A'}</p>
+      <p><strong>Utilisateur Telegram:</strong> ${usernameDisplay}</p>
+      <p><strong>Nom:</strong> ${cmd.nom || 'Non renseigné'}</p>
+      <p><strong>Adresse:</strong> ${cmd.adresse || 'Non renseignée'}</p>
+      <p><strong>Commentaire:</strong> ${cmd.commentaire || "Aucun"}</p>
+      <p><strong>Livraison prioritaire:</strong> ${cmd.livraison_prio ? "Oui" : "Non"}</p>
+      <p><strong>Code promo:</strong> ${cmd.code_promo || "Aucun"}</p>
+      <p><strong>Moyen de paiement:</strong> ${cmd.moyen_paiement || "Non spécifié"}</p>
+      <p><strong>Planification:</strong> ${cmd.planification || "Non spécifié"}</p>
+      <p><strong>Produits:</strong><pre>${produitsFormatted}</pre></p>
+      <p><strong>Sous-total:</strong> ${cmd.sous_total ?? 'N/A'} €</p>
+      <p><strong>Total:</strong> ${cmd.total ?? 'N/A'} €</p>
+      <p><strong>Statut:</strong> ${cmd.statut || 'Non défini'}</p>
+      <p><strong>Date:</strong> ${cmd.date ? new Date(cmd.date).toLocaleString() : "Non spécifiée"}</p>
+    `;
+
+    if (isAdmin) {
+      statusBar.style.display = 'block';
+      copyBtn.style.display = 'block';
+      statusSelect.value = [...statusSelect.options].some(opt => opt.value === cmd.statut)
+        ? cmd.statut
+        : 'En attente';
+    } else {
+      statusBar.style.display = 'none';
+      copyBtn.style.display = 'none';
+    }
+
+    overlay.style.display = 'flex';
+  }
+
+  function displayStatsIfAdmin() {
+    if (isAdmin) {
+      const total = commandes.length;
+      const enCours = commandes.filter(c => ['En attente', 'En préparation', 'En livraison'].includes(c.statut)).length;
+      const livrees = commandes.filter(c => c.statut === 'Livrée').length;
+
+      document.getElementById('statsBar').innerHTML = `
+        📦 Total : ${total} — 🚚 En cours : ${enCours} — ✅ Livrées : ${livrees}
+      `;
+    } else {
+      document.getElementById('statsBar').innerHTML = '';
+    }
+  }
+
+  
+    document.addEventListener("DOMContentLoaded", () => {
+  const backUrl = document.body.getAttribute("data-back");
+
+  if (!backUrl) return; // aucune action si pas défini
+  if (window.innerWidth >= 768) return; // uniquement mobile
+
+  let startX = 0, startY = 0;
+
+  document.addEventListener("touchstart", function (e) {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener("touchend", function (e) {
+    const endX = e.changedTouches[0].clientX;
+    const endY = e.changedTouches[0].clientY;
+    const deltaX = endX - startX;
+    const deltaY = endY - startY;
+
+    if (deltaX > 60 && Math.abs(deltaY) < 80) {
+      // Redirection vers la page définie
+      window.location.href = backUrl;
+    }
+  });
+});
+
+    // Bouton retour
+document.getElementById('backBtn').addEventListener('click', () => {
+  const backUrl = document.body.getAttribute('data-back');
+  if (backUrl) window.location.href = backUrl;
+});
+
+// Bouton admin (visible uniquement si admin)
+if (isAdmin) {
+  const adminBtn = document.getElementById('adminBtn');
+  adminBtn.style.display = 'inline-block';
+  adminBtn.addEventListener('click', () => {
+    window.location.href = "admin.html"; // Redirige vers la page admin
+  });
+}
+
+
+  // Init on DOM loaded
+  window.addEventListener('DOMContentLoaded', init);
+</script>
+
+
+</body>
+</html>

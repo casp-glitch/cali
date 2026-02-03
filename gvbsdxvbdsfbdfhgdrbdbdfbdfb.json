@@ -1,0 +1,110 @@
+[
+  {
+    "nom": "Wazabi OG",
+    "description": "Indica puissante et fruitée",
+    "categorie": "Weed",
+    "sousCategorie": "Cali USA Bags",
+    "farm": "THE TEN CO",
+    "image": "/photo/wazabi.jpg",
+    "lien": "/weed/wazabi.html"
+  },
+  {
+    "nom": "Z",
+    "description": "Indica puissante et fruitée",
+    "categorie": "Weed",
+    "sousCategorie": "Cali USA Bags",
+    "farm": "Burning Rope Pharms",
+    "image": "/photo/burning.jpg",
+    "lien": "/weed/burning.html"
+  },
+  {
+    "nom": "Mac1",
+    "description": "Indica puissante et fruitée",
+    "categorie": "Weed",
+    "sousCategorie": "Cali USA No Bags",
+    "farm": "No Farm",
+    "image": "/photo/ATT.jpg",
+    "lien": "/weed/mac1.html"
+  },
+  {
+    "nom": "UltraBoof Cherry",
+    "description": "Indica puissante et fruitée",
+    "categorie": "Weed",
+    "sousCategorie": "Cali ESP No Bags",
+    "farm": "Capo And Bunny",
+    "image": "/photo/ultraboof.jpg",
+    "lien": "/weed/ultraboof.html"
+  },
+  {
+    "nom": "Oreoz",
+    "description": "Indica puissante et fruitée",
+    "categorie": "Weed",
+    "sousCategorie": "Cali ESP",
+    "farm": "Bud Bunny",
+    "image": "/photo/oreoz.jpg",
+    "lien": "/weed/oreoz.html"
+  },
+  {
+    "nom": "Amnesia G13",
+    "description": "Indica puissante et fruitée",
+    "categorie": "Weed",
+    "sousCategorie": "Commercial ESP",
+    "farm": "No Farm",
+    "image": "/photo/g13.jpg",
+    "lien": "/weed/g13.html"
+  },
+  {
+    "nom": "Forbidden Fruit X Watermelon Zskittles",
+    "description": "Indica puissante et fruitée",
+    "categorie": "Hash",
+    "sousCategorie": "Static",
+    "farm": "GoldzFarm",
+    "image": "img/wazabi.jpg",
+    "lien": "produits/wazabi.html"
+  },
+  {
+    "nom": "Wazabi OG",
+    "description": "Indica puissante et fruitée",
+    "categorie": "Hash",
+    "sousCategorie": "Fresh Frozen",
+    "farm": "GreenLab",
+    "image": "img/wazabi.jpg",
+    "lien": "produits/wazabi.html"
+  },
+  {
+    "nom": "Wazabi OG",
+    "description": "Indica puissante et fruitée",
+    "categorie": "Hash",
+    "sousCategorie": "WPFF",
+    "farm": "GreenLab",
+    "image": "img/wazabi.jpg",
+    "lien": "produits/wazabi.html"
+  },
+  {
+    "nom": "Wazabi OG",
+    "description": "Indica puissante et fruitée",
+    "categorie": "Hash",
+    "sousCategorie": "Ice-O-Lator",
+    "farm": "GreenLab",
+    "image": "img/wazabi.jpg",
+    "lien": "produits/wazabi.html"
+  },
+  {
+    "nom": "Wazabi OG",
+    "description": "Indica puissante et fruitée",
+    "categorie": "Hash",
+    "sousCategorie": "Top Filtered",
+    "farm": "GreenLab",
+    "image": "img/wazabi.jpg",
+    "lien": "produits/wazabi.html"
+  },
+  {
+    "nom": "Apple Ringz",
+    "description": "E",
+    "categorie": "Extraction",
+    "sousCategorie": "Live Resin",
+    "farm": "SuperDope",
+    "image": "img/iceo.jpg",
+    "lien": "produits/iceo.html"
+  }
+]

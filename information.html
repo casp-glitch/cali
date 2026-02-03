@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calibis - Accueil</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+     .container {
+  margin: 150px auto 20px auto;
+  max-width: 480px;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    .infos {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 20px 0;
+    }
+    .info-box {
+      display: flex;
+      align-items: center;
+      background: #fafafa;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .info-box span.icon {
+      font-size: 26px;
+      margin-right: 12px;
+    }
+    .info-box div {
+      font-size: 14px;
+      color: #333;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      background-color: #4CAF50;
+      color: white;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    #resultat {
+      margin-top: 20px;
+      font-size: 16px;
+      color: #333;
+      line-height: 1.5em;
+    }
+    a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body data-back="/home.html">
+
+  <div id="header-placeholder"></div>
+
+  <div class="container">
+    <h1>Conditions de Livraison</h1>
+
+    <!-- Bloc d'infos -->
+    <div class="infos">
+      <div class="info-box">
+        <span class="icon">💳</span>
+        <div><strong>Paiement :</strong><br>Paiement cash en main propre ou cryptomonnaie</div>
+      </div>
+      <div class="info-box">
+        <span class="icon">⚠️</span>
+        <div><strong>Rappel :</strong><br>Restez connecté après votre commande pour recevoir les notifications</div>
+      </div>
+      <div class="info-box">
+        <span class="icon">🕐</span>
+        <div><strong>Prise de commande :</strong><br>De 10h30 à 20h30 du Lundi au Vendredi<br>Et de 13h30 à 21h30 les Samedi et Dimanche</div>
+      </div>
+      <div class="info-box">
+        <span class="icon">🚚</span>
+        <div><strong>Livraison :</strong><br>De 11h à 21h du Lundi au Vendredi<br>Et de 14h à 22h les Samedi et Dimanche</div>
+      </div>
+    </div>
+
+    <!-- Formulaire de ville -->
+    <label for="ville">Votre ville</label>
+    <input type="text" id="ville" placeholder="Ex : Pau, Lons...">
+    <button onclick="lancer()">Vérifier</button>
+    <div id="resultat"></div>
+  </div>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="/js/include.js"></script>
+  <script src="/js/main.js"></script>
+
+  <script>
+  const villeRef = { lat: 43.2951, lon: -0.3708 }; // Coordonnées de Pau
+
+    async function getCoords(ville) {
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?city=${encodeURIComponent(ville)}&format=json`);
+        const data = await res.json();
+        if (data.length > 0) {
+          return {
+            lat: parseFloat(data[0].lat),
+            lon: parseFloat(data[0].lon),
+            name: data[0].display_name
+          };
+        }
+        return null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function calculeDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(lat1 * Math.PI / 180) *
+                Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    async function verifierLivraison(villeClient) {
+      const clientCoords = await getCoords(villeClient);
+      const result = document.getElementById("resultat");
+
+      if (!clientCoords) {
+        result.innerHTML = "❌ Ville non reconnue. Veuillez vérifier l'orthographe.";
+        return;
+      }
+
+      const distance = calculeDistanceKm(
+        villeRef.lat, villeRef.lon,
+        clientCoords.lat, clientCoords.lon
+      );
+
+      let message = `<strong>📍 ${clientCoords.name}</strong><br>Distance par rapport à Pau : <strong>${distance.toFixed(1)} km</strong><br><br>`;
+
+      if (distance <= 3) {
+        message += "✅ Livraison gratuite en main propre.<br>🚗Maximum dans les 45min à 1h apres l'heure selectioner a la commande.<br>💳 Minimum de 50€ commande";
+      } else if (distance <= 8) {
+        message += "✅ Livraison gratuite en main propre.<br>🚗Maximum dans les 1h à 1h15 apres l'heure selectioner a la commande.<br>💳 Minimum de 100€ commande";
+      } else if (distance <= 10) {
+        message += "✅ Livraison gratuite en main propre.<br>🚗Maximum dans les 1h15 à 1h30 apres l'heure selectioner a la commande.<br>💳 Minimum de 150€ commande";
+      } else if (distance <= 50) {
+        message += "🚛 Livraison régionale disponible sur demande.";
+      } else {
+        message += `📦 Livraison postale recommandée pour les villes en France ou Europe.<br>
+                    👉 <a href="https://www.laposte.fr/" target="_blank">Accéder au site d'envoi postal</a>`;
+      }
+
+      result.innerHTML = message;
+    }
+
+    function lancer() {
+      const ville = document.getElementById("ville").value.trim();
+      if (!ville) {
+        document.getElementById("resultat").textContent = "Veuillez entrer une ville.";
+        return;
+      }
+      document.getElementById("resultat").innerHTML = "⏳ Recherche en cours...";
+      verifierLivraison(ville);
+    }
+
+    
+    document.addEventListener("DOMContentLoaded", () => {
+  const backUrl = document.body.getAttribute("data-back");
+
+  if (!backUrl) return; // aucune action si pas défini
+  if (window.innerWidth >= 768) return; // uniquement mobile
+
+  let startX = 0, startY = 0;
+
+  document.addEventListener("touchstart", function (e) {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener("touchend", function (e) {
+    const endX = e.changedTouches[0].clientX;
+    const endY = e.changedTouches[0].clientY;
+    const deltaX = endX - startX;
+    const deltaY = endY - startY;
+
+    if (deltaX > 60 && Math.abs(deltaY) < 80) {
+      // Redirection vers la page définie
+      window.location.href = backUrl;
+    }
+  });
+});
+  
+  </script>
+</body>
+</html>

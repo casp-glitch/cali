@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Règlement</title>
+  <link rel="stylesheet" href="reglement.css" />
+</head>
+<body>
+  <main class="wrap">
+    <section class="card" aria-labelledby="title">
+      <header class="card__header">
+        <h1 id="title">Règlement</h1>
+        <p class="subtitle">Merci de lire attentivement avant de continuer.</p>
+      </header>
+
+      <!-- ✅ IMPORTANT : id="rules" -->
+      <div class="rules" id="rules" role="region" aria-label="Texte du règlement">
+        <p>Salut, nous faisons de notre mieux pour proposer quelque chose de sympa et approprié à la demande.</p>
+
+        <p><strong>1.</strong> Services livraison (seulement) pas de sur place pour récupérer. On propose notre service 7/7 semaine de 10h30 à 20h30 et le wk de 13h30 à 21h30 horaires des services bureau, préparations de vos commandes. Tu peux aussi payer la livraison prioritaire pour la somme de 10€ celle ci passera en priorité.</p>
+
+        <p><strong>2. LIVRAISON</strong> Le livreur te contact une fois qu’il ai récupérer celle ci il te l’amène dans la rue (pas devant la porte) à l’adresse donner dans le même système que uber eats sans la traçabilité qui n’ai pas possible. l’attente est selon affluence.</p>
+
+        <p><strong>3.</strong> Cas où l’adresse beaucoup trop à risque. Nous irons dans une autre adresse moins visible.<br>
+        - Adresse centre : à risque, police et caméra sont regardantes adresse discrète exigé <br>
+        - Adresse hors centre : moins risqué moins de caméra, rendez-vous plus efficace et discret <br>
+        - Adresse lointaine : Être bien connecté avant le départ et pendant son trajet </p>
+
+        <p><strong>4.</strong> Le livreur est à l’adresse.<br>
+        Tu doit être connecté et bien en mesure de réceptionné sans attente pour notre services.</p>
+
+        <p><strong>5.</strong> Quel règles sont à respecter sous peine d’être exclu :<br><br>
+        (Pas de réponse de la part du concerné)<br>
+        (5min d’attente)<br>
+        Cas ou il es déjà repartit, il doit revenir il fait suite :<br><br>
+        - 2ème voyage : avertissement / Livraison encore offerte<br>
+        - 3ème voyage : Un règlement supplémentaire sera demander<br>
+        - 4ème voyage : (Carton rouge) + exclusion définitive
+        </p>
+      </div>
+
+      <div class="confirm">
+        <label class="checkbox">
+          <input id="accept" type="checkbox" disabled />
+          <span>J’ai lu et j’accepte le règlement.</span>
+        </label>
+
+        <!-- ✅ UN SEUL hint, id unique -->
+        <p id="hint" class="hint no" aria-live="polite">
+          Fais défiler le règlement jusqu’en bas pour continuer.
+        </p>
+
+        <button id="btnValidate" class="btn" type="button" disabled>
+          Valider
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="reglement.js"></script>
+</body>
+</html>

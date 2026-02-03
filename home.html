@@ -1,0 +1,459 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calibis - Accueil</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/noel/noel.css">
+  <style> 
+body{ 
+  margin: 0; 
+  padding-top: 120px; 
+  font-family: sans-serif; 
+  background-color: #F5F5F5; 
+  color: white; 
+}
+
+.bulle-contact img {
+  width: 50px;
+  height: 50px;
+}
+
+/* CAROUSEL FIX COMPLET */
+
+.carousel {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #F5F5F5;
+}
+
+/* Force une hauteur visible basée sur les images */
+.carousel-images {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9; /* ✔ empêche la hauteur 0 */
+}
+
+/* Une slide = image + bouton */
+.slide {
+  position: absolute;
+  inset: 0; /* top:0; left:0; right:0; bottom:0 */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease-in-out;
+}
+
+.slide.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Bouton premium (sur la première image seulement) */
+.carousel-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 14px 30px;
+  background: linear-gradient(135deg, #7b2fff, #ba64ff);
+  color: #fff;
+  border-radius: 10px;
+  font-size: 20px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+  text-decoration: none;
+  font-weight: 600;
+  transition: 0.3s;
+  z-index: 10;
+}
+
+/* Effet hover */
+.carousel-button:hover {
+  transform: translate(-50%, -50%) scale(1.07);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+}
+
+/* Cache le bouton si la slide n'est pas active */
+.slide:not(.active) .carousel-button {
+  display: none;
+}
+
+/* Bande déchirée */
+.torn-paper {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100px;
+  background: url('photo/dechirure.png') repeat-x top;
+  background-size: auto 150px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Dots */
+.carousel-dots {
+  text-align: center;
+  margin-top: 5px;
+}
+
+.carousel-dots .dot {
+  height: 12px;
+  width: 12px;
+  margin: 0 6px;
+  display: inline-block;
+  border-radius: 50%;
+  background-color: #bbb;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.carousel-dots .dot.active {
+  background-color: #8000ff;
+  transform: scale(1.2);
+}
+
+
+/* ========== CATÉGORIES PRODUITS ========== */
+
+.product-categories {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  padding: 15px;
+  background-color: #8F8C8C 90%;
+}
+
+.category-card {
+  text-align: center;
+  text-decoration: none;
+  color: #000;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  background-color: #fff;
+  transition: transform 0.2s ease;
+}
+
+.category-card:hover {
+  transform: scale(1.03);
+}
+
+.category-card img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.category-info {
+  padding: 10px;
+}
+
+.category-info h3 {
+  font-size: 1.1em;
+  margin: 5px 0;
+}
+
+.category-info p {
+  font-size: 0.9em;
+  color: #555;
+}
+
+.categorie {
+  margin-bottom: 50px;
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: black;
+}
+
+.produits-container {
+  display: grid;
+  gap: 20px;
+  justify-content: center;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .produits-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 601px) and (max-width: 1024px) {
+  .produits-container {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (min-width: 1025px) {
+  .produits-container {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+/* --- Carte produit --- */
+.produit {
+  background: #1a1a1a;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.produit.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.produit:hover {
+  transform: scale(1.03);
+}
+
+.produit img {
+  width: 100%;
+  border-radius: 8px;
+  height: 120px;
+  object-fit: cover;
+}
+
+.produit h3 {
+  margin: 10px 0 5px;
+}
+
+.produit p {
+  font-size: 0.9em;
+  color: #bbb;
+}
+
+.produit button {
+  margin-top: 10px;
+  background: #27ae60;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.produit button:hover {
+  background: #219150;
+}
+
+/* Voir plus */
+.voir-plus {
+  display: block;
+  margin: 20px auto;
+  background: #444;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.voir-plus:hover {
+  background: #666;
+}
+
+/* Popup */
+.popup {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.7);
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.texte {
+  padding-top: 40px;
+  background-color: #F5F5F5;
+}
+
+.texte h3 {
+  text-align: center;
+  color: black;
+}
+
+</style>
+
+</head>
+<body>
+
+  <div id="header-placeholder"></div>
+
+  <div class="carousel">
+  <div class="carousel-images">
+
+    <div class="slide active">
+      <img src="photo/newvape.jpg" alt="Image 1">
+      <a href="extraction/vapegrow.html" class="carousel-button">Découvrir</a>
+    </div>
+
+
+  </div>
+
+  <div class="torn-paper"></div>
+</div>
+
+<div class="carousel-dots">
+  <span class="dot active" onclick="showSlide(0)"></span>
+</div>
+
+
+
+  <div class="texte">
+    <h3>5 ans d'expérience, une seule mission: vous offrir le meilleur du cannabis.</h3>
+    <h3>L'expérience qui fait la différence - Cannabis Premium, confiance garantie.</h3>
+    <h3>Qualité, savoir-faire et passion depuis plus de 5ans.</h3>
+  </div>
+
+<div class="product-categories">
+  <a href="categorie/categorieweed.html" class="category-card">
+    <img src="photo/weed.jpg" alt="Fleur CBD">
+    <div class="category-info">
+      <h3>Weed</h3>
+      <p>+ 10 variétés de fleurs</p>
+    </div>
+  </a>
+  
+  <a href="categorie/categoriehash.html" class="category-card">
+    <img src="photo/hash.jpg" alt="Résine CBD">
+    <div class="category-info">
+      <h3>Hash</h3>
+      <p>+ 10 variétés de hash</p>
+    </div>
+  </a>
+  
+  <a href="categorie/categorieextract.html" class="category-card">
+    <img src="photo/extract.jpg" alt="Huile CBD">
+    <div class="category-info">
+      <h3>Extraction</h3>
+      <p>+ 5 Extractions</p>
+    </div>
+  </a>
+
+  <a href="categorie/pack.html" class="category-card">
+    <img src="photo/packcalibis.jpg" alt="CBD Animaux">
+    <div class="category-info">
+      <h3>PACK CALIBIS</h3>
+    </div>
+  </a>
+  
+  <a href="categorie/ceta.html" class="category-card">
+    <img src="photo/cigarette.jpg" alt="CBD Animaux">
+    <div class="category-info">
+      <h3>Cigarette et accessoire</h3>
+    </div>
+  </a>
+</div>
+
+
+ <section class="categorie" id="weed">
+    <h2>Les Nouveautés</h2>
+    <div class="produits-container"></div>
+    <button class="voir-plus">Voir plus</button>
+  </section>
+
+  <section class="categorie" id="hash">
+    <h2>Toutes les Promos</h2>
+    <div class="produits-container"></div>
+    <button class="voir-plus">Voir plus</button>
+  </section>
+
+
+
+
+  <div id="footer-placeholder"></div>
+
+  <script src="/assets/main.js"></script>
+  <script src="/noel/noel.js"></script>
+  <script src="/js/include.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+
+  
+async function chargerProduits() {
+  const response = await fetch('produits2.json');
+  const data = await response.json();
+
+  Object.keys(data).forEach(categorie => {
+    const section = document.getElementById(categorie);
+    const container = section.querySelector('.produits-container');
+    const voirPlusBtn = section.querySelector('.voir-plus');
+    const produits = data[categorie];
+
+    let affiches = 2; // produits visibles au départ
+    let etatEtendu = false;
+
+    function afficherProduits() {
+      container.innerHTML = "";
+
+      produits.slice(0, affiches).forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'produit';
+        card.innerHTML = `
+          <img src="${p.image}" alt="${p.nom}">
+          <h3>${p.nom}</h3>
+          <p>${p.description}</p>
+          <button onclick="window.location.href='${p.url}'">Voir le produit</button>
+        `;
+        container.appendChild(card);
+      });
+
+      // Déclenche l’effet de fade-in sur les produits visibles
+      const cards = container.querySelectorAll('.produit');
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('show');
+          }
+        });
+      }, { threshold: 0.2 });
+
+      cards.forEach(card => observer.observe(card));
+    }
+
+    // Gestion du bouton Voir plus / Voir moins
+    voirPlusBtn.addEventListener('click', () => {
+      if (!etatEtendu) {
+        affiches = produits.length;
+        voirPlusBtn.textContent = "Voir moins";
+        etatEtendu = true;
+      } else {
+        affiches = 3;
+        voirPlusBtn.textContent = "Voir plus";
+        etatEtendu = false;
+        window.scrollTo({ top: section.offsetTop - 20, behavior: 'smooth' });
+      }
+      afficherProduits();
+    });
+
+    afficherProduits();
+  });
+}
+
+chargerProduits();
+</script>
+
+
+  
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+  "weed": [
+    {
+      "id": 1,
+      "nom": "GAK Melon",
+      "description": "Panache Farm.",
+      "image": "photo/gakmelon.jpg",
+      "url": "weed/gakmelon.html"
+    },
+    {
+      "id": 2,
+      "nom": "Mango Zkittlez",
+      "description": "Panache Farm.",
+      "image": "photo/mangozkittlez.jpg",
+      "url": "weed/mangozkittlez.html"
+    },
+    {
+      "id": 3,
+      "nom": "Peaches Lime X Papaya",
+      "description": "Panache Farm.",
+      "image": "photo/peacheslime.jpg",
+      "url": "weed/peacheslime.html"
+    },
+    {
+      "id": 4,
+      "nom": "No Name 120u",
+      "description": "DrySift No Farm.",
+      "image": "photo/drysift120u.jpg",
+      "url": "hash/noname120.html"
+    },
+    {
+      "id": 5,
+      "nom": "Jaune Mousseux",
+      "description": "No Farm.",
+      "image": "photo/jaunemousseux.jpg",
+      "url": "hash/jaune.html"
+    },
+    {
+      "id": 6,
+      "nom": "Black Truffle",
+      "description": "MT Riff Farm.",
+      "image": "photo/blacktruffle.jpg",
+      "url": "weed/blacktruffles.html"
+    },
+    {
+      "id": 7,
+      "nom": "Northern Lights",
+      "description": "MT Riff Farm.",
+      "image": "photo/northernlights.jpg",
+      "url": "weed/northernlights.html"
+    }
+  ],
+  "hash": [
+    {
+      "id": 1,
+      "nom": "Vape Yellow Melon",
+      "description": "Vape By Bud Buuny </br> Passe a 40€/u.",
+      "image": "photo/yellowmelon.jpg",
+      "url": "extraction/puff.html"
+    },
+    {
+      "id": 2,
+      "nom": "Blueberry",
+      "description": "Cali USA No Bags.",
+      "image": "photo/blueberry.jpg",
+      "url": "weed/Blueberry.html"
+    },
+    {
+      "id": 3,
+      "nom": "Miami Vice",
+      "description": "Cali USA No Bags.",
+      "image": "photo/miamivice.jpg",
+      "url": "weed/miamivice.html"
+    },
+    {
+      "id": 4,
+      "nom": "Vape Raw Garden",
+      "description": "De Multiple saveur de dispo.",
+      "image": "photo/vape7.jpg",
+      "url": "extraction/vapegrow.html"
+    }
+  ]
+}

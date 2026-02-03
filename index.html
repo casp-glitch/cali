@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Bienvenue sur Calibis</title>
+
+  <link rel="stylesheet" href="accueil.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#00bfa5" />
+
+  <!-- API Telegram -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body {
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      background: #0f1115;
+      color: white;
+      font-family: monospace, monospace;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+    }
+    .loading {
+      font-size: 1.2rem;
+      color: #00bfa5;
+    }
+    .logBox {
+      margin-top: 20px;
+      padding: 15px;
+      background: rgba(255, 0, 0, 0.2);
+      color: #ff6f6f;
+      font-size: 0.95rem;
+      max-width: 90vw;
+      max-height: 50vh;
+      overflow-y: auto;
+      border-radius: 8px;
+      text-align: left;
+      user-select: text;
+    }
+  </style>
+
+  <script>
+    // Fonction log combinée console + page
+    function log(message) {
+      if (window.console && console.log) console.log(message);
+      const logBox = document.getElementById("logBox");
+      if (logBox) {
+        logBox.textContent += message + "\n";
+        logBox.scrollTop = logBox.scrollHeight;
+      }
+    }
+
+    // Capture erreurs JS non attrapées
+    window.onerror = function (msg, url, lineNo, columnNo, error) {
+      log(`💥 Erreur JS: ${msg} (${url}:${lineNo}:${columnNo})`);
+      return false;
+    };
+
+    // Initialisation Telegram dès le chargement
+    (function initTelegram() {
+      const tg = window.Telegram?.WebApp;
+      if (!tg) {
+        log("❌ Telegram WebApp non détecté");
+        return;
+      }
+      tg.ready();
+      tg.expand();
+      tg.onEvent('viewportChanged', () => tg.expand());
+      log("✅ Telegram WebApp initialisé");
+    })();
+
+    // Initialisation Supabase V2
+    let supabaseClient;
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      log("⌛ DOM chargé, début traitement...");
+
+      if (!window.supabase || !window.supabase.createClient) {
+        log("❌ Librairie Supabase non chargée correctement");
+        return;
+      }
+
+      const { createClient } = window.supabase;
+      supabaseClient = createClient(
+        'https://neqbueevgfbmadtnulzc.supabase.co',
+        'sb_publishable__jzJ63nbhgmaEeWpwXXmZA_qpPR69Za'
+      );
+
+      const tg = window.Telegram?.WebApp;
+      const user = tg?.initDataUnsafe?.user;
+
+      if (!tg || !user || !user.username) {
+        log("⚠️ Accès refusé : utilisateur Telegram introuvable ou sans username.");
+        if (tg?.close) {
+          log("Fermeture Telegram WebApp en cours...");
+          tg.close();
+        } else {
+          log("Redirection vers le bot Telegram...");
+          window.location.href = "https://t.me/TonNomDeBot"; // Remplace par ton @bot
+        }
+        return;
+      }
+
+      const telegram_id = String(user.id);
+      const telegram_username = user.username;
+
+      log(`✅ Utilisateur détecté : @${telegram_username}`);
+      log(`🆔 Telegram ID : ${telegram_id}`);
+
+      localStorage.setItem("telegram_id", telegram_id);
+      localStorage.setItem("telegram_username", telegram_username);
+
+      try {
+        log("⏳ Envoi/upsert des données vers Supabase...");
+        const { data, error } = await supabaseClient
+          .from('users')
+          .upsert(
+            {
+              telegram_id,
+              username: telegram_username
+            },
+            {
+              onConflict: ['telegram_id'],
+              returning: 'representation' // ✅ CORRIGÉ
+            }
+          );
+
+        if (error) {
+          log(`❌ Erreur Supabase: ${error.message}`);
+          document.querySelector(".loading").textContent = "Erreur d'enregistrement...";
+        } else {
+          log("✅ Profil enregistré avec succès !");
+
+          // ✅ Récupération de l’UUID de l'utilisateur
+          const { data: userData, error: fetchError } = await supabaseClient
+            .from('users')
+            .select('id')
+            .eq('telegram_id', telegram_id)
+            .maybeSingle();
+
+          if (fetchError) {
+            log("⚠️ Impossible de récupérer l'UUID de l'utilisateur");
+          } else if (userData?.id) {
+            localStorage.setItem("user_uuid", userData.id);
+            log(`🆔 UUID utilisateur stocké : ${userData.id}`);
+          }
+
+          document.querySelector(".loading").textContent = "Connexion réussie...";
+          setTimeout(() => {
+            log("➡️ Redirection vers home.html...");
+            window.location.href = "home.html";
+          }, 1000);
+        }
+      } catch (e) {
+        log(`💥 Exception JS attrapée: ${e.message}`);
+        document.querySelector(".loading").textContent = "Erreur technique...";
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="loading">Connexion à Calibis...</div>
+</body>
+</html>
